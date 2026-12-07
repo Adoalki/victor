@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mi Universo ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: radial-gradient(ellipse at center, #140508 0%, #050103 70%, #000000 100%);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Quicksand', sans-serif;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: grab;
+        }
+
+        body:active {
+            cursor: grabbing;
+        }
+
+        /* Fondo de estrellas */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Instrucción sutil */
+        .hint {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: rgba(255, 220, 220, 0.65);
+            letter-spacing: 1px;
+            text-align: center;
+            z-index: 20;
+            pointer-events: none;
+            background: rgba(153, 0, 0, 0.15);
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: 1px solid rgba(153, 0, 0, 0.35);
+            backdrop-filter: blur(4px);
+            animation: pulseHint 3s infinite ease-in-out;
+        }
+
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Escena 3D */
+        .scene {
+            width: 100%;
+            height: 100%;
+            perspective: 1100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+        }
+
+        .solar-system {
+            position: relative;
+            width: 0;
+            height: 0;
+            transform-style: preserve-3d;
+            transform: rotateX(62deg) rotateZ(0deg);
+            transition: transform 0.08s ease-out;
+        }
+
+        /* El Sol (Rojo Carmesí Profundo #990000) */
+        .sun-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-style: preserve-3d;
+            transform: rotateX(-62deg); /* Mantiene el sol siempre de frente */
+        }
+
+        .sun {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            margin-left: -55px;
+            margin-top: -55px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ff4d4d 0%, #990000 50%, #4d0000 100%);
+            box-shadow: 
+                0 0 35px #990000,
+                0 0 70px rgba(153, 0, 0, 0.85),
+                0 0 120px rgba(153, 0, 0, 0.5),
+                inset 0 0 20px rgba(255, 200, 200, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            animation: sunPulse 4s infinite alternate ease-in-out;
+        }
+
+        .sun-text {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff5f5;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            padding: 8px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes sunPulse {
+            0% {
+                transform: scale(0.97);
+                box-shadow: 0 0 30px #990000, 0 0 65px rgba(153, 0, 0, 0.8), 0 0 110px rgba(153, 0, 0, 0.45);
+            }
+            100% {
+                transform: scale(1.04);
+                box-shadow: 0 0 45px #b30000, 0 0 90px rgba(153, 0, 0, 0.95), 0 0 150px rgba(200, 0, 0, 0.65);
+            }
+        }
+
+        /* Anillos de órbita */
+        .orbit-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 120, 120, 0.16);
+            box-shadow: 0 0 12px rgba(153, 0, 0, 0.1);
+            transform-style: preserve-3d;
+            pointer-events: none;
+        }
+
+        /* Contenedor de cada frase en órbita */
+        .planet-node {
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-style: preserve-3d;
+        }
+
+        /* Tarjeta / Esfera de la frase (Billboard que siempre mira a la cámara) */
+        .phrase-card {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(25, 5, 8, 0.78);
+            border: 1px solid rgba(220, 60, 60, 0.45);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7), 0 0 15px rgba(153, 0, 0, 0.3);
+            padding: 10px 16px;
+            border-radius: 30px;
+            backdrop-filter: blur(6px);
+            width: max-content;
+            max-width: 240px;
+            cursor: pointer;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .phrase-card:hover {
+            border-color: #ff6666;
+            box-shadow: 0 0 25px rgba(204, 0, 0, 0.75);
+            background: rgba(50, 8, 12, 0.92);
+        }
+
+        .planet-dot {
+            width: 14px;
+            height: 14px;
+            min-width: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff9999, #990000);
+            box-shadow: 0 0 10px #ff3333;
+        }
+
+        .phrase-text {
+            font-size: 0.82rem;
+            line-height: 1.35;
+            color: #ffe6e6;
+            font-weight: 500;
+        }
+
+        /* Modal para leer una frase en grande al tocarla */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: linear-gradient(145deg, #1f0407 0%, #0d0103 100%);
+            border: 1px solid #990000;
+            box-shadow: 0 0 40px rgba(153, 0, 0, 0.6);
+            border-radius: 24px;
+            padding: 32px 28px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.35s ease;
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-orb {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            margin: 0 auto 18px;
+            background: radial-gradient(circle at 30% 30%, #ff6666, #990000);
+            box-shadow: 0 0 20px #990000;
+        }
+
+        .modal-quote {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #fff0f0;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: #990000;
+            color: #fff;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(153, 0, 0, 0.6);
+            transition: background 0.2s;
+        }
+
+        .modal-close:hover {
+            background: #b30000;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="starfield"></canvas>
+
+    <div class="scene" id="scene">
+        <div class="solar-system" id="solarSystem">
+            <!-- El Sol Central -->
+            <div class="sun-container" id="sunContainer">
+                <div class="sun">
+                    <!-- SI QUIERES PONER SU NOMBRE EN EL CENTRO, ESCRÍBELO AQUÍ ABAJO DENTRO DEL SPAN -->
+                    <span class="sun-text"></span>
+                </div>
+            </div>
+            <!-- Las órbitas y frases se generan automáticamente aquí -->
+        </div>
+    </div>
+
+    <div class="hint">✨ Arrastra para girar el universo • Toca una frase para leerla ✨</div>
+
+    <!-- Modal al tocar una frase -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <div class="modal-orb"></div>
+            <p class="modal-quote" id="modalQuote"></p>
+            <button class="modal-close" id="modalClose">Seguir explorando</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. TUS FRASES PERSONALIZADAS
+        // ==========================================
+        const phrases = [
+            "Tu energía es tan bonita que simplemente hace que todo sea mejor.",
+            "Tu vibra bonita tiene el superpoder de hacer felices a todos a tu alrededor.",
+            "Nunca cambies esa esencia tan linda y tierna que te hace única.",
+            "Tienes el corazón más noble y hermoso que he conocido.",
+            "Gracias por existir y por hacer del mundo un lugar mucho más bonito.",
+            "Eres pura luz, ternura y alegría en mi universo.",
+            "Admiro demasiado la persona increíble que eres cada día.",
+            "Contigo todo se siente más ligero, más alegre y más real."
+        ];
+
+        // ==========================================
+        // 2. FONDO DE ESTRELLAS ANIMADAS
+        // ==========================================
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 180; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 1.5 + 0.3,
+                alpha: Math.random(),
+                speed: Math.random() * 0.015 + 0.005,
+                isRedTinted: Math.random() > 0.8
+            });
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                if (star.alpha > 1 || star.alpha < 0.1) star.speed *= -1;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = star.isRedTinted 
+                    ? `rgba(255, 160, 160, ${star.alpha})` 
+                    : `rgba(255, 255, 255, ${star.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // ==========================================
+        // 3. CONSTRUCCIÓN DEL SISTEMA SOLAR 3D
+        // ==========================================
+        const solarSystem = document.getElementById('solarSystem');
+        const sunContainer = document.getElementById('sunContainer');
+        const planetsData = [];
+
+        // Ajustar escala según pantalla (móvil o PC)
+        const isMobile = window.innerWidth < 600;
+        const baseRadius = isMobile ? 115 : 150;
+        const radiusStep = isMobile ? 42 : 58;
+
+        phrases.forEach((text, index) => {
+            const radius = baseRadius + index * radiusStep;
+
+            // Crear anillo visual de la órbita
+            const ring = document.createElement('div');
+            ring.className = 'orbit-ring';
+            ring.style.width = `${radius * 2}px`;
+            ring.style.height = `${radius * 2}px`;
+            ring.style.marginLeft = `${-radius}px`;
+            ring.style.marginTop = `${-radius}px`;
+            solarSystem.appendChild(ring);
+
+            // Nodo 3D del planeta
+            const node = document.createElement('div');
+            node.className = 'planet-node';
+
+            // Tarjeta de frase
+            const card = document.createElement('div');
+            card.className = 'phrase-card';
+
+            const dot = document.createElement('div');
+            dot.className = 'planet-dot';
+
+            const phraseEl = document.createElement('div');
+            phraseEl.className = 'phrase-text';
+            phraseEl.textContent = text;
+
+            card.appendChild(dot);
+            card.appendChild(phraseEl);
+
+            // Evento para abrir frase en grande
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openModal(text);
+            });
+
+            node.appendChild(card);
+            solarSystem.appendChild(node);
+
+            planetsData.push({
+                node,
+                card,
+                radius,
+                angle: (index * (Math.PI * 2)) / phrases.length + Math.random(),
+                speed: (0.0045 - index * 0.00035) * (index % 2 === 0 ? 1 : -0.85)
+            });
+        });
+
+        // ==========================================
+        // 4. CONTROL INTERACTIVO 3D (MOUSE Y TÁCTIL)
+        // ==========================================
+        let rotX = 62;
+        let rotZ = 0;
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let autoRotate = true;
+
+        function handleStart(x, y) {
+            isDragging = true;
+            autoRotate = false;
+            startX = x;
+            startY = y;
+        }
+
+        function handleMove(x, y) {
+            if (!isDragging) return;
+            const deltaX = x - startX;
+            const deltaY = y - startY;
+            rotZ += deltaX * 0.4;
+            rotX = Math.max(15, Math.min(82, rotX - deltaY * 0.35));
+            startX = x;
+            startY = y;
+        }
+
+        function handleEnd() {
+            isDragging = false;
+            setTimeout(() => { if (!isDragging) autoRotate = true; }, 2500);
+        }
+
+        window.addEventListener('mousedown', e => handleStart(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => handleMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', handleEnd);
+
+        window.addEventListener('touchstart', e => {
+            if (e.touches && e.touches.length > 0) {
+                handleStart(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', e => {
+            if (e.touches && e.touches.length > 0) {
+                handleMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchend', handleEnd);
+
+        // ==========================================
+        // 5. BUCLE DE ANIMACIÓN ORBITAL
+        // ==========================================
+        function updateSystem() {
+            if (autoRotate) {
+                rotZ += 0.12;
+            }
+
+            solarSystem.style.transform = `rotateX(${rotX}deg) rotateZ(${rotZ}deg)`;
+            // Contrarrotar el sol para que siempre mire al frente
+            sunContainer.style.transform = `rotateZ(${-rotZ}deg) rotateX(${-rotX}deg)`;
+
+            planetsData.forEach(p => {
+                p.angle += p.speed;
+                const x = Math.cos(p.angle) * p.radius;
+                const y = Math.sin(p.angle) * p.radius;
+
+                p.node.style.transform = `translate3d(${x}px, ${y}px, 0px)`;
+                // Contrarrotar la tarjeta de texto para que nunca se vea invertida ni acostada
+                p.card.style.transform = `translate(-50%, -50%) rotateZ(${-rotZ}deg) rotateX(${-rotX}deg)`;
+            });
+
+            requestAnimationFrame(updateSystem);
+        }
+        updateSystem();
+
+        // ==========================================
+        // 6. MODAL DE LECTURA
+        // ==========================================
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalQuote = document.getElementById('modalQuote');
+        const modalClose = document.getElementById('modalClose');
+
+        function openModal(text) {
+            modalQuote.textContent = `"${text}"`;
+            modalOverlay.classList.add('active');
+        }
+
+        modalClose.addEventListener('click', () => modalOverlay.classList.remove('active'));
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) modalOverlay.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
